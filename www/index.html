@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Asal Şifre</title>
+<meta name="claude:search" content="Harfleri sayıya, sayıları asal çarpanlarına çevirerek metin şifreleyen ve çözen mobil uygulama. Şifreli giriş, açılış animasyonu, üç tema (tahta, neon, defter) ve formüllerin yüzdüğü canlı arka plan var. Harf harf canlandırma gösterir. Asal çarpan şifresi, matematik temalı.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--hand:Caveat,"Segoe Print","Bradley Hand",cursive;--bg:#e9edf7;--paper:rgba(251,252,255,.93);--line:#cfd8f0;--ink:#1c34b5;--text:#1a1f33;--muted:#586080;--margin:#e0707a;--chip:#e6ebfb;--onink:#fff;--warnbg:#fff3d6;--warn:#6b4a00;--formula:rgba(28,52,181,.16);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="tahta"]{--bg:#0c0f0d;--paper:rgba(18,25,21,.88);--line:#2f3f36;--ink:#ffe9a8;--text:#f2f2ee;--muted:#a9b3ab;--margin:#b9564f;--chip:#1c2721;--onink:#101410;--warnbg:#3a2e10;--warn:#f0d28a;--formula:rgba(255,255,255,.2);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0c0f0d;--paper:rgba(18,25,21,.88);--line:#2f3f36;--ink:#ffe9a8;--text:#f2f2ee;--muted:#a9b3ab;--chip:#1c2721;--onink:#101410;--warnbg:#3a2e10;--warn:#f0d28a;--formula:rgba(255,255,255,.2);color-scheme:dark}}
+:root[data-theme="neon"]{--bg:#070916;--paper:rgba(13,17,40,.88);--line:#27316c;--ink:#3ff0ff;--text:#e8ecff;--muted:#8f9ad0;--margin:#ff4fd8;--chip:#161c45;--onink:#04101a;--warnbg:#3a1534;--warn:#ffb3ee;--formula:rgba(255,79,216,.28);color-scheme:dark}
+:root[data-theme="defter"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .4s}
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0;font:600 2.6rem/1.1 var(--hand);color:var(--ink)}
+.full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.view:not([hidden]){animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pop .35s ease-out both}.shake{animation:shake .3s}
+.hero{position:relative;width:150px;height:150px;color:var(--ink);margin:0 auto}
+.hero svg{position:absolute;top:0;left:0;width:100%;height:100%;animation:spin 7s linear infinite}
+.hero .mid{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero b{font:600 3rem/1 var(--hand)}.hero small{color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center;margin-top:8vh}
+.card form{text-align:left;margin-top:14px}
+input[type=password]{width:100%;font:600 1.4rem var(--hand);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);margin:6px 0 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.dots button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.lock,.lnk{font:inherit;background:none;border:0;color:var(--muted);padding:6px 4px;text-decoration:underline}
+.sub{margin:4px 0 16px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tabs button{font:inherit;font-weight:600;padding:10px 0;border:0;border-radius:8px;background:none;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--onink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label.t{display:block;font-weight:600;margin:0 0 6px}
+.pad,.sheet{background-color:var(--paper);background-image:linear-gradient(90deg,transparent 33px,var(--margin) 33px 34px,transparent 34px),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-attachment:local;border:1px solid var(--line);border-radius:12px}
+.pad{width:100%;display:block;resize:vertical;padding:0 12px 0 46px;font:600 1.7rem/32px var(--hand);color:var(--ink);min-height:100px}
+.sw{display:flex;gap:10px;align-items:flex-start;margin:12px 0 14px}
+.sw input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.sheet{padding:6px 14px 6px 46px;margin:0 0 12px}
+.code{font:600 2rem/32px var(--hand);color:var(--ink);word-break:break-all;padding:0;margin:0;min-height:64px}
+.code span{display:inline-block;margin-right:22px}
+.cp{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:10px;background:var(--ink);color:var(--onink);margin:0 8px 14px 0}
+.cp.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.stage{min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;padding:8px}
+.stage b{font:600 3.2rem/1.1 var(--hand);color:var(--ink)}
+.acc{font:600 1.6rem/1.2 var(--hand);color:var(--text);min-height:1.2em;word-break:break-all;text-align:center}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.chips li{background:var(--chip);border-radius:10px;padding:8px 12px}
+.chips b{display:inline-block;min-width:1.4em;color:var(--ink)}
+.chips i{font-style:normal;font-weight:600;float:right;color:var(--ink)}
+.warn,.bad{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.hint,.meta{color:var(--muted)}.meta{margin:0;font-size:.9rem}
+.alts{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0 18px}
+.alts li{font:600 1.7rem/32px var(--hand);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.grid div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.grid b{font:600 1.5rem/1 var(--hand);color:var(--ink);margin-right:6px}
+.grid small{display:block;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div id="splash" class="full"><div id="h1"></div><h1>Asal Şifre</h1></div>
+
+<main id="auth" class="view" hidden>
+  <div class="card">
+    <div id="h2"></div>
+    <h1>Asal Şifre</h1>
+    <form id="af" autocomplete="off">
+      <label class="t" for="pw" id="aT"></label>
+      <input id="pw" type="password" placeholder="Şifre">
+      <button class="cp" id="aB" type="submit"></button>
+      <p class="warn" id="am" role="alert" hidden></p>
+      <button type="button" class="lnk" id="fg">Şifremi unuttum</button>
+    </form>
+  </div>
+</main>
+
+<main id="app" class="view" hidden>
+  <div class="bar">
+    <h1>Asal Şifre</h1>
+    <button class="lock" id="lk">Kilitle</button>
+  </div>
+  <div class="bar">
+    <p class="sub" style="margin:0">Harf → sayı → asal çarpanlar</p>
+    <div class="dots" role="group" aria-label="Tema">
+      <button data-t="tahta" aria-label="Tahta teması" style="background:#0c0f0d"></button>
+      <button data-t="neon" aria-label="Neon teması" style="background:#3ff0ff"></button>
+      <button data-t="defter" aria-label="Defter teması" style="background:#fbfcff"></button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" style="margin-top:14px">
+    <button role="tab" aria-selected="true" data-t="enc">Şifrele</button>
+    <button role="tab" aria-selected="false" data-t="dec">Çöz</button>
+    <button role="tab" aria-selected="false" data-t="tab">Tablo</button>
+  </div>
+
+  <section id="enc">
+    <label class="t" for="ti">Metin</label>
+    <textarea id="ti" class="pad" rows="2" autocapitalize="characters" spellcheck="false">MUHAMMET</textarea>
+    <label class="sw"><input type="checkbox" id="sep"><span>Harfler arasına çizgi koy. Kod tek anlamlı okunur.</span></label>
+    <div class="stage"><b id="sg">Hazır</b><div class="acc" id="acc"></div></div>
+    <button class="cp" id="pl">▶ Canlandır</button>
+    <div id="eo"></div>
+  </section>
+
+  <section id="dec" hidden>
+    <label class="t" for="di">Kod</label>
+    <textarea id="di" class="pad" rows="2" spellcheck="false"></textarea>
+    <p class="meta" style="margin:10px 0 16px">Kelimeleri boşlukla ayır. Harfler çizgiyle ayrılmışsa (21-31-131) okuma kesin olur.</p>
+    <div id="do"></div>
+  </section>
+
+  <section id="tab" hidden></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const AL="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",PR=[2,3,5,7,11,13,17,19,23,29];
+const fac=n=>{const r=[];for(const p of PR){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}return r};
+const codeOf=n=>fac(n).map(([p,e])=>""+p+e).join("");
+const pw=f=>f.map(([p,e])=>p+"<sup>"+e+"</sup>").join(" · ");
+const fx=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+
+/* kod çözme */
+function opts(s,i){const o=[];(function r(pos,prod,last){for(const p of PR){if(p<=last)continue;const ps=""+p;if(!s.startsWith(ps,pos))continue;const ep=pos+ps.length,e=+s[ep];if(!e)continue;const v=prod*Math.pow(p,e);if(v>30)continue;o.push([v,ep+1-i]);r(ep+1,v,p)}})(i,1,0);return o}
+function seg(s,cap){const out=[];(function g(i,a){if(out.length>=cap)return;if(i===s.length){out.push(a.slice());return}for(const [v,l] of opts(s,i)){a.push(v);g(i+l,a);a.pop()}})(0,[]);return out}
+
+/* arka plan: yüzen formüller */
+const cv=$("#bg"),cx=cv.getContext("2d"),FM=["E=mc²","2¹·3¹","3²","2⁴","∑","π","√x","a²+b²=c²","13¹","7¹","∫","x²","Δ","24=2³·3","30=2·3·5","(a+b)²","17¹","pᵉ"];
+let P=[],W=0,H=0,fc="#fff",raf=0;
+function size(){const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle=fc;for(const p of P){cx.save();cx.globalAlpha=p.a;cx.translate(p.x+Math.sin(p.w)*10,p.y);cx.rotate(p.r);cx.font="600 "+p.s+"px Caveat,cursive";cx.fillText(p.t,0,0);cx.restore();p.y-=p.v;p.w+=.01;if(p.y<-40){p.y=H+40;p.x=Math.random()*W}}}
+function loop(){draw();raf=requestAnimationFrame(loop)}
+function initBg(){cancelAnimationFrame(raf);fc=getComputedStyle(document.documentElement).getPropertyValue("--formula").trim()||"#888";size();P=FM.concat(FM).map(t=>({t:t,x:Math.random()*W,y:Math.random()*H,s:18+Math.random()*24,v:.12+Math.random()*.28,r:(Math.random()-.5)*.5,a:.5+Math.random()*.5,w:Math.random()*6}));if(matchMedia("(prefers-reduced-motion:reduce)").matches)draw();else loop()}
+addEventListener("resize",size);
+
+/* tema */
+function theme(t){document.documentElement.setAttribute("data-theme",t);st.set("theme",t);document.querySelectorAll(".dots button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));initBg()}
+document.querySelectorAll(".dots button").forEach(b=>b.onclick=()=>theme(b.dataset.t));
+theme(st.get("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"tahta":"defter"));
+
+/* açılış animasyonu: M → 17 → 17¹ → 171, 2,8 sn döngü */
+const STG=[["M","harf"],["17","sayı"],["17<sup>1</sup>","asal çarpan"],["171","kod"]];
+function hero(el){
+  el.innerHTML='<div class="hero"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-dasharray="3 5" opacity=".5"/><circle cx="50" cy="4" r="4" fill="currentColor"/><circle cx="96" cy="50" r="3" fill="currentColor"/><circle cx="50" cy="96" r="4" fill="currentColor"/><circle cx="4" cy="50" r="3" fill="currentColor"/></svg><div class="mid"><b></b><small></small></div></div>';
+  const b=el.querySelector("b"),s=el.querySelector("small");let i=0;
+  const t=()=>{b.innerHTML=STG[i][0];s.textContent=STG[i][1];fx(b,"pop");i=(i+1)%4};t();return setInterval(t,700)
+}
+const hs=hero($("#h1"));let hl=null;
+setTimeout(()=>{clearInterval(hs);$("#splash").hidden=true;showAuth()},2800);
+
+/* şifre girişi */
+async function hsh(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("asal:"+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "p:"+btoa(unescape(encodeURIComponent(s)))}}
+let armed=false;
+function showAuth(){
+  const has=!!st.get("pw");armed=false;
+  $("#app").hidden=true;$("#auth").hidden=false;
+  $("#aT").textContent=has?"Giriş şifresi":"İlk kez giriyorsun. Bir şifre belirle.";
+  $("#aB").textContent=has?"Giriş yap":"Kaydet ve gir";
+  $("#fg").hidden=!has;$("#fg").textContent="Şifremi unuttum";$("#am").hidden=true;$("#pw").value="";
+  autocompleteFix(has);
+  if(!hl)hl=hero($("#h2"));
+}
+function autocompleteFix(has){$("#pw").setAttribute("autocomplete",has?"current-password":"new-password")}
+function enter(){clearInterval(hl);hl=null;$("#auth").hidden=true;$("#app").hidden=false;$("#pw").value="";runEnc()}
+function msg(t){const m=$("#am");m.textContent=t;m.hidden=false;fx($("#auth .card"),"shake")}
+$("#af").onsubmit=async e=>{
+  e.preventDefault();
+  const v=$("#pw").value,has=st.get("pw");
+  if(v.length<4){msg("En az 4 karakter gir.");return}
+  const x=await hsh(v);
+  if(!has){st.set("pw",x);enter()}else if(has===x)enter();else msg("Şifre yanlış.");
+};
+$("#fg").onclick=()=>{
+  if(!armed){armed=true;$("#fg").textContent="Şifre silinecek. Onaylamak için tekrar bas";return}
+  st.del("pw");showAuth();
+};
+$("#lk").onclick=showAuth;
+
+/* şifreleme */
+let run=0;
+function runEnc(){
+  const sep=$("#sep").checked,el=$("#eo");
+  const words=$("#ti").value.toLocaleUpperCase("tr-TR").split(/\s+/).map(w=>[...w].filter(c=>AL.includes(c))).filter(w=>w.length);
+  if(!words.length){el.innerHTML='<p class="hint">Bir şeyler yaz, kod burada çıkar.</p>';return}
+  const codes=[],chips=[];let amb=0;
+  for(const w of words){
+    const parts=w.map(c=>{const n=AL.indexOf(c)+2;chips.push("<li><b>"+c+"</b> "+n+" = "+pw(fac(n))+" <i>"+codeOf(n)+"</i></li>");return codeOf(n)});
+    const c=parts.join(sep?"-":"");codes.push(c);
+    if(!sep&&seg(c,2).length>1)amb++;
+  }
+  el.innerHTML='<div class="sheet"><p class="code">'+codes.map(c=>"<span>"+c+"</span>").join("")+'</p></div>'
+   +'<button class="cp" id="cp">Kopyala</button>'
+   +(amb?'<p class="warn">Çizgi olmadan '+amb+' kelime birden fazla şekilde okunabilir. Çizgiyi açarsan kod tek anlamlı olur.</p>':'')
+   +'<ul class="chips">'+chips.join("")+'</ul>';
+  $("#cp").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(codes.join(" "))}catch(x){const a=document.createElement("textarea");a.value=codes.join(" ");document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}b.textContent="Kopyalandı";setTimeout(()=>b.textContent="Kopyala",1500)};
+  $("#di").value=$("#di").dataset.u?$("#di").value:codes.join(" ");runDec();
+}
+async function play(){
+  const id=++run,sep=$("#sep").checked,sg=$("#sg"),ac=$("#acc");
+  const L=[...$("#ti").value.toLocaleUpperCase("tr-TR")].filter(c=>AL.includes(c)).slice(0,24);
+  ac.textContent="";
+  if(!L.length){sg.textContent="Önce metin yaz";return}
+  for(let k=0;k<L.length;k++){
+    const n=AL.indexOf(L[k])+2;
+    for(const s of [L[k],""+n,pw(fac(n)),codeOf(n)]){
+      if(id!==run)return;
+      sg.innerHTML=s;fx(sg,"pop");await sleep(320);
+    }
+    ac.textContent+=codeOf(n)+(sep&&k<L.length-1?"-":"");
+  }
+  if(id===run)sg.textContent="Bitti ✓";
+}
+$("#pl").onclick=play;
+
+/* çözme */
+function runDec(){
+  const el=$("#do"),ws=$("#di").value.trim().split(/\s+/).map(w=>w.replace(/[^0-9-]/g,"")).filter(Boolean);
+  if(!ws.length){el.innerHTML='<p class="hint">Bir kod yapıştır, harfleri burada göreceksin.</p>';return}
+  el.innerHTML=ws.map(w=>{
+    let res;
+    if(w.includes("-")){
+      let ok=true;
+      const l=w.split("-").filter(Boolean).map(p=>{const m=opts(p,0).find(x=>x[1]===p.length);if(!m){ok=false;return "?"}return AL[m[0]-2]});
+      res=ok?[l.join("")]:[];
+    }else res=seg(w,12).map(a=>a.map(v=>AL[v-2]).join(""));
+    if(!res.length)return '<p class="bad">'+w+' geçerli bir harf kodu değil.</p>';
+    if(res.length===1)return '<div class="sheet"><p class="code">'+res[0]+'</p></div>';
+    return '<div class="sheet"><p class="meta" style="padding-top:4px">'+(res.length>=12?"En az 12":res.length)+' olası okuma</p><ul class="alts">'+res.map(r=>"<li>"+r+"</li>").join("")+'</ul></div>';
+  }).join("");
+}
+
+$("#tab").innerHTML='<div class="grid">'+[...AL].map((c,i)=>"<div><b>"+c+"</b>"+(i+2)+"<small>"+pw(fac(i+2))+" → "+codeOf(i+2)+"</small></div>").join("")+"</div>";
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["enc","dec","tab"].forEach(id=>$("#"+id).hidden=id!==b.dataset.t);
+});
+$("#ti").oninput=()=>{run++;$("#sg").textContent="Hazır";$("#acc").textContent="";runEnc()};
+$("#sep").onchange=runEnc;
+$("#di").oninput=()=>{$("#di").dataset.u="1";runDec()};
+</script>
+</body>
+</html>
